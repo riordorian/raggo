@@ -1,0 +1,4 @@
+.env.local
+.env
+client_example.go
+app
