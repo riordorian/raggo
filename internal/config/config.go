@@ -27,7 +27,7 @@ func Load() *Config {
 
 	return &Config{
 		HTTPAddr:   getEnv("HTTP_ADDR", ":8080"),
-		MySQLDSN:   getEnv("MYSQL_DSN", "root:password@tcp(localhost:3306)/boilerplate?charset=utf8mb4&parseTime=True&loc=Local"),
+		MySQLDSN:   getEnv("MYSQL_DSN", "root:password@tcp(localhost:3306)/rag?charset=utf8mb4&parseTime=True&loc=Local"),
 		HMACSecret: getEnv("HMAC_SECRET", "your-secret-key-here"),
 	}
 }

@@ -9,12 +9,12 @@ import (
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 
-	appexecutor "boilerplate/internal/application/executor/execute"
-	"boilerplate/internal/config"
-	"boilerplate/internal/domain/executor"
-	"boilerplate/internal/infrastructure/logger"
-	"boilerplate/internal/infrastructure/repository"
-	httptransport "boilerplate/internal/transport/http"
+	appexecutor "rag/internal/application/executor/execute"
+	"rag/internal/config"
+	"rag/internal/domain/executor"
+	"rag/internal/infrastructure/logger"
+	"rag/internal/infrastructure/repository"
+	httptransport "rag/internal/transport/http"
 )
 
 func NewContainer(cfg *config.Config) (di.Container, error) {
@@ -60,7 +60,7 @@ func NewContainer(cfg *config.Config) (di.Container, error) {
 
 			db, err := gorm.Open(mysql.Open(cfg.MySQLDSN), &gorm.Config{})
 			if err != nil {
-				log.Error("failed to connect database", zap.Error(err))
+				log.Error(fmt.Sprintf("failed to connect database: %s", cfg.MySQLDSN), zap.Error(err))
 				return nil, fmt.Errorf("connect db: %w", err)
 			}
 			return db, nil

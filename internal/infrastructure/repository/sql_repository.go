@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"boilerplate/internal/domain/executor"
+	"rag/internal/domain/executor"
 
 	"gorm.io/gorm"
 )

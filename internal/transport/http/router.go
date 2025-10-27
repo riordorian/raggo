@@ -3,12 +3,13 @@ package http
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"github.com/go-chi/chi/v5"
 	"go.uber.org/zap"
 
-	appexecutor "boilerplate/internal/application/executor/execute"
-	"boilerplate/internal/domain/executor"
+	appexecutor "rag/internal/application/executor/execute"
+	"rag/internal/domain/executor"
 )
 
 type RouterInterface interface {
@@ -24,9 +25,7 @@ func New(r *chi.Mux, uc appexecutor.UseCaseInterface, log *zap.Logger) RouterInt
 
 	r.Post("/execute", func(w http.ResponseWriter, r *http.Request) {
 		var request struct {
-			SQL       string `json:"sql"`
-			HMAC      string `json:"hmac"`
-			Timestamp int64  `json:"timestamp"`
+			SQL string `json:"sql"`
 		}
 
 		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
@@ -35,10 +34,17 @@ func New(r *chi.Mux, uc appexecutor.UseCaseInterface, log *zap.Logger) RouterInt
 			return
 		}
 
+		timestamp, err := strconv.ParseInt(r.Header.Get("X-Timestamp"), 10, 64)
+		if err != nil {
+			log.Error("failed to parse timestamp", zap.Error(err))
+			http.Error(w, "Invalid timestamp", http.StatusBadRequest)
+			return
+		}
+
 		executorRequest := &executor.ExecuteRequest{
 			SQL:       request.SQL,
-			HMAC:      request.HMAC,
-			Timestamp: request.Timestamp,
+			HMAC:      r.Header.Get("X-Signature"),
+			Timestamp: timestamp,
 		}
 
 		response, err := uc.Execute(executorRequest)
